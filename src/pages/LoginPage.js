@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import { useNavigate } from 'react-router-dom';
 
 axios.defaults.withCredentials = true;
 
@@ -8,24 +9,23 @@ const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const navigate = useNavigate();
 
-  // 📦 Kickoff για session + CSRF token
   useEffect(() => {
-  axios.get('http://localhost:8080/api/csrf-token')
-    .then(res => {
-      const token = Cookies.get('XSRF-TOKEN');
-      console.log('📦 CSRF token:', token); // 👀 ορατό στο DevTools console
-    })
-    .catch(err => {
-      console.error('Failed to initialize CSRF token ❌', err);
-    });
-}, []);
-
+    axios.get('http://localhost:8080/api/csrf-token')
+      .then(() => {
+        const token = Cookies.get('XSRF-TOKEN');
+        console.log('📦 CSRF token:', token);
+      })
+      .catch(err => {
+        console.error('Failed to initialize CSRF token ❌', err);
+      });
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const csrfToken = Cookies.get('XSRF-TOKEN'); // 🎯 Λήψη token από cookie
+    const csrfToken = Cookies.get('XSRF-TOKEN');
 
     try {
       const response = await axios.post(
@@ -35,15 +35,21 @@ const LoginPage = () => {
           headers: {
             'Content-Type': 'application/json',
             'X-XSRF-TOKEN': csrfToken,
-            'Accept': 'application/json' // 👈 δηλώνει ότι περιμένεις JSON
+            'Accept': 'application/json'
           }
         }
       );
 
-      const token = response.data.token;
-      localStorage.setItem('token', token); // 🔐 Αποθήκευση JWT
+      const { token, role } = response.data;
+
+      localStorage.setItem('token', token);
+      localStorage.setItem('userRole', role); // 🔐 Αποθήκευση ρόλου
+
       alert('✅ Login successful!');
       setErrorMessage('');
+
+      // 🔁 Redirect στο JobsPage
+      navigate('/jobs');
     } catch (error) {
       console.error('Login error:', error);
       setErrorMessage(error.response?.data?.message || 'Invalid credentials or unexpected error');
@@ -51,8 +57,15 @@ const LoginPage = () => {
   };
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
-      <h2>🔐 Login</h2>
+  <div style={{
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100vh',
+    fontFamily: 'Arial'
+  }}>
+    <div style={{ width: '300px' }}>
+      <h2 style={{ textAlign: 'center' }}>🔐 Login</h2>
       <form onSubmit={handleLogin}>
         <input
           type="email"
@@ -60,6 +73,7 @@ const LoginPage = () => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          style={{ width: '100%', padding: '0.5rem' }}
         /><br /><br />
         <input
           type="password"
@@ -67,17 +81,21 @@ const LoginPage = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          style={{ width: '100%', padding: '0.5rem' }}
         /><br /><br />
-        <button type="submit">🔓 Login</button>
+        <button type="submit" style={{ width: '100%' }}>🔓 Login</button>
       </form>
 
       {errorMessage && (
-        <p style={{ color: 'red', marginTop: '1rem' }}>{errorMessage}</p>
+        <p style={{ color: 'red', marginTop: '1rem', textAlign: 'center' }}>{errorMessage}</p>
       )}
     </div>
-  );
+  </div>
+);
+
 };
 
 export default LoginPage;
+
 
 

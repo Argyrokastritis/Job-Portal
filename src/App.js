@@ -1,34 +1,59 @@
-// src/App.js
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
-import './App.css';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+// 📄 Σελίδες
+import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
-import LoginPage from './pages/LoginPage'; // Αν την έχεις έτοιμη
+import LoginPage from './pages/LoginPage';
+import JobPage from './pages/JobPage';
+import CompanyJobPage from './pages/CompanyJobPage';
 
-function App() {
+// 🔐 Προστασία routes
+import ProtectedRoute from './components/ProtectedRoute';
+
+const App = () => {
   return (
     <Router>
-      <div className="App">
-        <h1>Job Portal Frontend</h1>
-        <p>Welcome to the Job Portal application!</p>
+      <Routes>
+        {/* 🏠 Αρχική σελίδα */}
+        <Route path="/" element={<HomePage />} />
 
-        {/* Πλοήγηση */}
-        <nav>
-          <Link to="/register">Register</Link> |{' '}
-          <Link to="/login">Login</Link>
-        </nav>
+        {/* 🔓 Public routes */}
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
 
-        {/* Διαδρομές */}
-        <Routes>
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/login" element={<LoginPage />} /> {/* Προσθήκη όταν τη φτιάξεις */}
-        </Routes>
-      </div>
+        {/* 🔐 Protected routes */}
+        <Route path="/jobs" element={
+          <ProtectedRoute allowedRoles={['APPLICANT', 'COMPANY']}>
+            <JobPage />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/company/jobs" element={
+          <ProtectedRoute allowedRoles={['COMPANY']}>
+            <CompanyJobPage />
+          </ProtectedRoute>
+        } />
+
+        {/* ⛔ Unauthorized access */}
+        <Route path="/unauthorized" element={
+          <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
+            <h2>⛔ Δεν έχετε πρόσβαση σε αυτή τη σελίδα.</h2>
+          </div>
+        } />
+
+        {/* 🔁 Default route → redirect στην αρχική */}
+        <Route path="*" element={<HomePage />} />
+      </Routes>
     </Router>
   );
-}
+};
 
 export default App;
+
+
+
+
 
 
 

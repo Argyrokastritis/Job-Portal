@@ -1,95 +1,97 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import CsrfDebugPanel from './CsrfDebugPanel';
+import { useNavigate } from 'react-router-dom';
 
 const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('USER');
+  const [role, setRole] = useState('APPLICANT'); // Προεπιλογή: υποψήφιος
   const [errorMessage, setErrorMessage] = useState('');
-
-  // 🧪 CSRF kickoff (με session binding!)
-  useEffect(() => {
-    axios.get('http://localhost:8080/api/csrf-token', { withCredentials: true })
-      .then(() => {
-        const csrf = Cookies.get('XSRF-TOKEN');
-        console.log('✅ CSRF token from cookie:', csrf);
-      })
-      .catch(err => {
-        console.error('❌ CSRF init error:', err);
-      });
-  }, []);
+  const navigate = useNavigate();
 
   const handleRegister = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  // 🎯 Εξαναγκάζουμε νέο CSRF token + session binding
-  await axios.get('http://localhost:8080/api/csrf-token', { withCredentials: true });
+    let csrfToken = '';
 
-  const csrfToken = Cookies.get('XSRF-TOKEN');
+    try {
+      await axios.get('http://localhost:8080/api/csrf-token', { withCredentials: true });
+      csrfToken = Cookies.get('XSRF-TOKEN');
+    } catch (error) {
+      console.error('❌ CSRF token fetch failed:', error);
+      setErrorMessage('⛔ CSRF block: Το token δεν έγινε αποδεκτό.');
+      return;
+    }
 
-  try {
-    const response = await axios.post(
-      'http://localhost:8080/api/auth/register',
-      { email, password, role },
-      {
-        withCredentials: true,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-XSRF-TOKEN': csrfToken,
-          'Accept': 'application/json'
+    try {
+      await axios.post(
+        'http://localhost:8080/api/auth/register',
+        { email, password, role },
+        {
+          withCredentials: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'X-XSRF-TOKEN': csrfToken,
+            'Accept': 'application/json'
+          }
         }
-      }
-    );
+      );
 
-    alert('🎉 Registration successful!');
-    setEmail('');
-    setPassword('');
-    setRole('USER');
-    setErrorMessage('');
-  } catch (error) {
-    console.error('Registration error:', error);
-    setErrorMessage(error.response?.data?.message || 'Registration failed. Please check server logs.');
-  }
-};
+      alert('🎉 Ο χρήστης δημιουργήθηκε με επιτυχία!');
+      setEmail('');
+      setPassword('');
+      setRole('APPLICANT');
+      setErrorMessage('');
+    } catch (error) {
+      console.error('Registration error:', error);
+      setErrorMessage('❌ Ο χρήστης υπάρχει ήδη. Κάνε login.');
 
-return (
-  <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
-    <h2>🔐 Register</h2>
-    <form onSubmit={handleRegister}>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      /><br /><br />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      /><br /><br />
-      <input
-        type="text"
-        placeholder="Role"
-        value={role}
-        onChange={(e) => setRole(e.target.value)}
-        required
-      /><br /><br />
-      <button type="submit">✅ Register</button>
-    </form>
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+    }
+  };
 
-    {errorMessage && (
-      <p style={{ color: 'red', marginTop: '1rem' }}>{errorMessage}</p>
-    )}
+  return (
+    <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
+      <h2>🔐 Εγγραφή Χρήστη</h2>
+      <form onSubmit={handleRegister}>
+        <label>Email:</label><br />
+        <input
+          type="email"
+          placeholder="π.χ. user@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        /><br /><br />
 
-    {/* 👇 Debug panel εμφανίζεται κάτω από το form */}
-    <CsrfDebugPanel />
-  </div>
-);
+        <label>Κωδικός:</label><br />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        /><br /><br />
+
+        <label>Ρόλος:</label><br />
+        <select value={role} onChange={(e) => setRole(e.target.value)} required>
+          <option value="APPLICANT">Υποψήφιος</option>
+          <option value="COMPANY">Εταιρεία</option>
+        </select><br /><br />
+
+        <button type="submit">✅ Εγγραφή</button>
+      </form>
+
+      {errorMessage && (
+        <p style={{ color: 'red', marginTop: '1rem' }}>{errorMessage}</p>
+      )}
+
+      <CsrfDebugPanel />
+    </div>
+  );
 };
 
 export default RegisterPage;
