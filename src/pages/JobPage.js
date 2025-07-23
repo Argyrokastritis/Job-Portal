@@ -7,34 +7,41 @@ const JobPage = () => {
   const [role, setRole] = useState('');
 
   useEffect(() => {
-    // 🔐 Ανάκτηση role από localStorage (ή JWT decoding)
-    const storedRole = localStorage.getItem('userRole'); // π.χ. "APPLICANT"
-    setRole(storedRole);
+  const storedRole = localStorage.getItem('userRole');
+  //const token = localStorage.getItem('token'); // ✅ βεβαιώσου ότι είναι το ίδιο κλειδί που αποθηκεύεις στο login
 
-    // 📦 Ανάκτηση αγγελιών από backend
-    axios.get('http://localhost:8080/api/Job')
-      .then(res => setJob(res.data))
-      .catch(err => {
-        console.error('❌ Error fetching Job:', err);
-        setError('Αποτυχία φόρτωσης αγγελιών.');
-      });
-  }, []);
+  setRole(storedRole);
+
+  axios.get('http://localhost:8080/api/jobs')
+
+    .then(res => setJob(res.data))
+    .catch(err => {
+      console.error('❌ Error fetching Job:', err);
+      setError('Αποτυχία φόρτωσης αγγελιών.');
+    });
+}, []);
+
 
   const handleApply = (jobId) => {
-    const token = localStorage.getItem('jwtToken');
+  const token = localStorage.getItem('token');
 
-    axios.post(`http://localhost:8080/api/applications`, { jobId }, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    })
-    .then(() => alert('✅ Η αίτηση υποβλήθηκε με επιτυχία!'))
-    .catch(err => {
-      console.error('❌ Error submitting application:', err);
-      alert('❌ Αποτυχία υποβολής αίτησης.');
-    });
-  };
+  axios.post(`http://localhost:8080/api/applications/apply/${jobId}`, {
+    coverLetter: "Θα ήθελα να υποβάλω αίτηση." // Μπορείς να βάλεις input στο UI
+  }, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(() => {
+    alert('✅ Η αίτηση υποβλήθηκε με επιτυχία!');
+  })
+  .catch(err => {
+    console.error('❌ Error submitting application:', err);
+    alert('❌ Αποτυχία υποβολής αίτησης.');
+  });
+};
+
 
   return (
     <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
