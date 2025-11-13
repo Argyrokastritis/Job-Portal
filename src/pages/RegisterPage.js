@@ -3,11 +3,12 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import CsrfDebugPanel from './CsrfDebugPanel';
 import { useNavigate } from 'react-router-dom';
+import './RegisterPage.css';
 
 const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('APPLICANT'); // Προεπιλογή: υποψήφιος
+  const [role, setRole] = useState('APPLICANT');
   const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
 
@@ -55,41 +56,41 @@ const RegisterPage = () => {
   };
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'Arial' }}>
-      <h2>🔐 Εγγραφή Χρήστη</h2>
-      <form onSubmit={handleRegister}>
-        <label>Email:</label><br />
-        <input
-          type="email"
-          placeholder="π.χ. user@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        /><br /><br />
+    <div className="page-wrapper">
+      <div className="register-container">
+        <h2>🔐 Εγγραφή Χρήστη</h2>
+        <form onSubmit={handleRegister}>
+          <label>Email:</label>
+          <input
+            type="email"
+            placeholder="π.χ. user@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-        <label>Κωδικός:</label><br />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        /><br /><br />
+          <label>Κωδικός:</label>
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-        <label>Ρόλος:</label><br />
-        <select value={role} onChange={(e) => setRole(e.target.value)} required>
-          <option value="APPLICANT">Υποψήφιος</option>
-          <option value="COMPANY">Εταιρεία</option>
-        </select><br /><br />
+          <label>Ρόλος:</label>
+          <select value={role} onChange={(e) => setRole(e.target.value)} required>
+            <option value="APPLICANT">Υποψήφιος</option>
+            <option value="COMPANY">Εταιρεία</option>
+          </select>
 
-        <button type="submit">✅ Εγγραφή</button>
-      </form>
+          <button type="submit">✅ Εγγραφή</button>
+        </form>
 
-      {errorMessage && (
-        <p style={{ color: 'red', marginTop: '1rem' }}>{errorMessage}</p>
-      )}
+        {errorMessage && <p className="error-message">{errorMessage}</p>}
 
-      <CsrfDebugPanel />
+        <CsrfDebugPanel />
+      </div>
     </div>
   );
 };
