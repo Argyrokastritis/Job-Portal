@@ -1,23 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import JobForm from '../components/JobForm';
 import './CompanyJobPage.css';
 
 const CompanyJobPage = () => {
   const [jobs, setJobs] = useState([]);
+  const [companyName, setCompanyName] = useState('');
   const [error, setError] = useState('');
   const token = localStorage.getItem('token');
 
-  const fetchJobs = () => {
-    axios.get('http://localhost:8080/api/company/jobs', {
-      headers: { Authorization: `Bearer ${token}` }
+  const fetchJobs = useCallback(() => {
+  axios.get('http://localhost:8080/api/company/jobs', {
+    headers: { Authorization: `Bearer ${token}` }
+  })
+    .then(res => {
+      setJobs(res.data.jobs || []);
+      setCompanyName(res.data.companyName || 'Η Εταιρεία σας');
     })
-      .then(res => setJobs(res.data))
-      .catch(err => {
-        console.error('❌ Error fetching jobs:', err);
-        setError('⛔ Αποτυχία φόρτωσης αγγελιών.');
-      });
-  };
+    .catch(err => {
+      console.error('❌ Error fetching jobs:', err);
+      setError('⛔ Αποτυχία φόρτωσης αγγελιών.');
+    });
+}, [token]); 
 
   const fetchApplications = (jobId) => {
     axios.get(`http://localhost:8080/api/applications/job/${jobId}`, {
@@ -50,19 +54,26 @@ const CompanyJobPage = () => {
   };
 
   useEffect(() => {
-    fetchJobs();
-  }, []);
+  fetchJobs();
+}, [fetchJobs]);
 
   return (
     <div className="page-wrapper">
       <div className="content-column">
+
+        {/* Welcome Banner */}
+        <div className="welcome-banner">
+          <h1>Καλώς ήρθες, {companyName}</h1>
+          <p>Διαχειρίσου τις αγγελίες σου και δες αιτήσεις υποψηφίων.</p>
+        </div>
+
         <h2>🏢 Οι Αγγελίες σας</h2>
         {error && <p className="error-message">{error}</p>}
 
-        {jobs.length === 0 ? (
+        {Array.isArray(jobs) && jobs.length === 0 ? (
           <p>Δεν υπάρχουν αγγελίες ακόμα.</p>
         ) : (
-          jobs.map(job => (
+          Array.isArray(jobs) && jobs.map(job => (
             <div key={job.id} className="job-card">
               <h3>{job.title}</h3>
               <p><strong>Τοποθεσία:</strong> {job.location}</p>
@@ -94,7 +105,7 @@ const CompanyJobPage = () => {
 
         <hr />
 
-        <h2>📝 Κάνε μια νέα αίτηση</h2>
+        <h2>📝 Κάνε μια νέα αγγελία</h2>
         <div className="form-wrapper">
           <JobForm onJobCreated={fetchJobs} />
         </div>

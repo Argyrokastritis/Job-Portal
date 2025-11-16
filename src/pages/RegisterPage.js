@@ -8,6 +8,9 @@ import './RegisterPage.css';
 const RegisterPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [applicantFullName, setApplicantFullName] = useState('');
   const [role, setRole] = useState('APPLICANT');
   const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
@@ -29,7 +32,14 @@ const RegisterPage = () => {
     try {
       await axios.post(
         'http://localhost:8080/api/auth/register',
-        { email, password, role },
+        {
+          email,
+          password,
+          role,
+          username,
+          companyName: role === 'COMPANY' ? companyName : null,
+          fullName: role === 'APPLICANT' ? applicantFullName : null
+        },
         {
           withCredentials: true,
           headers: {
@@ -43,8 +53,15 @@ const RegisterPage = () => {
       alert('🎉 Ο χρήστης δημιουργήθηκε με επιτυχία!');
       setEmail('');
       setPassword('');
+      setUsername('');
+      setCompanyName('');
+      setApplicantFullName('');
       setRole('APPLICANT');
       setErrorMessage('');
+
+      // 👉 Redirect στο login page
+      navigate('/login');
+
     } catch (error) {
       console.error('Registration error:', error);
       setErrorMessage('❌ Ο χρήστης υπάρχει ήδη. Κάνε login.');
@@ -60,6 +77,15 @@ const RegisterPage = () => {
       <div className="register-container">
         <h2>🔐 Εγγραφή Χρήστη</h2>
         <form onSubmit={handleRegister}>
+          <label>Όνομα Χρήστη:</label>
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
+
           <label>Email:</label>
           <input
             type="email"
@@ -84,6 +110,32 @@ const RegisterPage = () => {
             <option value="COMPANY">Εταιρεία</option>
           </select>
 
+          {role === 'COMPANY' && (
+            <>
+              <label>Όνομα Εταιρείας:</label>
+              <input
+                type="text"
+                placeholder="π.χ. TechCorp"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                required
+              />
+            </>
+          )}
+
+          {role === 'APPLICANT' && (
+            <>
+              <label>Ονοματεπώνυμο:</label>
+              <input
+                type="text"
+                placeholder="π.χ. Γιάννης Παπαδόπουλος"
+                value={applicantFullName}
+                onChange={(e) => setApplicantFullName(e.target.value)}
+                required
+              />
+            </>
+          )}
+
           <button type="submit">✅ Εγγραφή</button>
         </form>
 
@@ -96,3 +148,4 @@ const RegisterPage = () => {
 };
 
 export default RegisterPage;
+

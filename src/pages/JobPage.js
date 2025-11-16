@@ -6,18 +6,26 @@ const JobPage = () => {
   const [jobs, setJobs] = useState([]);
   const [error, setError] = useState('');
   const [role, setRole] = useState('');
+  const [username, setUsername] = useState('');
 
   useEffect(() => {
-    const storedRole = localStorage.getItem('userRole');
-    setRole(storedRole);
+  const storedRole = localStorage.getItem('userRole');
+  const storedUsername = localStorage.getItem('username');
+  setRole(storedRole);
+  setUsername(storedUsername);
 
-    axios.get('http://localhost:8080/api/jobs')
-      .then(res => setJobs(res.data))
-      .catch(err => {
-        console.error('❌ Error fetching jobs:', err);
-        setError('Αποτυχία φόρτωσης αγγελιών.');
-      });
-  }, []);
+  axios.get('http://localhost:8080/api/jobs')
+    .then(res => {
+      console.log("📦 Full backend response:", res);        // 👈 όλο το αντικείμενο
+      console.log("📦 Response data:", res.data);           // 👈 μόνο το JSON
+      setJobs(res.data);
+    })
+    .catch(err => {
+      console.error('❌ Error fetching jobs:', err);
+      setError('Αποτυχία φόρτωσης αγγελιών.');
+    });
+}, []);
+
 
   const handleApply = (jobId) => {
     const token = localStorage.getItem('token');
@@ -39,9 +47,21 @@ const JobPage = () => {
     });
   };
 
+  const handleLogout = () => {
+    localStorage.clear(); // 👈 καθαρίζει token, role, username
+    window.location.href = '/login'; // 👈 redirect στη σελίδα login
+  };
+
   return (
     <div className="page-wrapper">
       <div className="content-column">
+
+        {/* 👋 Welcome Banner */}
+        <div className="welcome-banner">
+          <h1>👋 Καλώς ήρθες, {username}</h1>
+          <button className="logout-btn" onClick={handleLogout}> Logout</button>
+        </div>
+
         <h2>📋 Αγγελίες Εργασίας</h2>
 
         {error && <p className="error-message">{error}</p>}
@@ -73,4 +93,5 @@ const JobPage = () => {
 };
 
 export default JobPage;
+
 

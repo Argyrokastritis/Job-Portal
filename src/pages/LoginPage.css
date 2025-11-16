@@ -8,13 +8,19 @@
 }
 
 .login-container {
-  width: 350px;
+  width: 300px;
+  min-height: 500px;
   padding: 2rem;
-  border-radius: 8px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;         /* κεντράρει οριζόντια */
+  justify-content: flex-start; /* 👈 στοιχίζει το περιεχόμενο πάνω */
 }
+
 
 .login-container h2 {
   color: #1877f2;
@@ -69,3 +75,82 @@
   margin-top: 1rem;
   font-size: 0.9rem;
 }
+
+
+.login-container button:active {
+  transform: translateY(0);
+}
+
+.error-message {
+  color: red;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+/* 👇 Εδώ προσθέτεις τα νέα styles */
+.login-container label {
+  width: 80%;
+  text-align: left;
+  margin-bottom: 0.3rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.login-container input::placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+.login-container h2 {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #1877f2;
+  margin-bottom: 2rem;
+}
+
+.login-container button {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.login-container {
+  transform: perspective(1000px) rotateX(0deg);
+  transition: transform 0.3s ease;
+}
+
+.login-container:hover {
+  transform: perspective(1000px) rotateX(2deg);
+}
+
+.welcome-banner {
+  background: linear-gradient(90deg, #1877f2, #4a90e2);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.welcome-banner h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.logout-btn {
+  background: #ff4d4f;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.logout-btn:hover {
+  background: #d9363e;
+}
+
+
